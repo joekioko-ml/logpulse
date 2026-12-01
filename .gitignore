@@ -1,0 +1,5 @@
+logpulse
+logpulse.exe
+*.o
+reports/*.csv
+reports/*.png
