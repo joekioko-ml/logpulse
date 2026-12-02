@@ -21,6 +21,29 @@ make clean && make
 
 The normal run prints event totals, severity and HTTP-status distributions, unique IPs, an error rate, and any brute-force suspects. A `401` or `403` is a failed authentication; five failures from one IP is the default suspect threshold.
 
+## Run a live local test
+
+Use two terminals from the project directory. The watcher starts at the current end of the file, so start it before appending test events.
+
+Terminal 1:
+
+```sh
+cp samples/access.log /tmp/logpulse-live.log
+./logpulse -f /tmp/logpulse-live.log --watch --threshold 5 --report
+```
+
+Terminal 2:
+
+```sh
+for n in 1 2 3 4 5; do
+  printf '2026-12-02T10:00:00 198.51.100.250 WARN 401 POST /login\n' >> /tmp/logpulse-live.log
+done
+```
+
+Within two seconds, Terminal 1 should identify `198.51.100.250` as a `BRUTE_FORCE_SUSPECT` and emit a desktop or console alert. Press Ctrl+C in Terminal 1 to stop cleanly; because `--report` was included, LogPulse then writes the CSV and, when R is installed, the PNG reports.
+
+For a real server, configure the server to write the format shown at the top of this document to a dedicated log file, then replace `/tmp/logpulse-live.log` with that file. Default Nginx and Apache combined logs are not directly compatible. Server configuration directives belong in the server's configuration file, not in a Bash terminal.
+
 ## CLI
 
 ```text
